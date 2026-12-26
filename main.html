@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>3D duck test</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #cfe6bd;
+        touch-action: none;
+        user-select: none;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <noscript>This page needs JavaScript.</noscript>
+    <script type="module">
+      import { Clock } from "three";
+      import { createPlayer, step } from "./rules.js";
+      import { createInput } from "./input.js";
+      import { createWorld } from "./world.js";
+      import { createDuck } from "./duck3d.js";
+
+      const world = createWorld();
+      const readInput = createInput(world.camera);
+      const player = createPlayer();
+      const duck = createDuck();
+      world.scene.add(duck.group);
+
+      function tick(dt) {
+        step(player, readInput(player), dt);
+        duck.show(player, dt);
+        world.follow(player, dt);
+      }
+
+      const clock = new Clock();
+      function frame() {
+        tick(Math.min(0.05, clock.getDelta())); // no big jumps after a pause
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
