@@ -11,6 +11,7 @@ const REACH_ANGLE = 1.2;    // ...and how far to either side, in radians
 const KNOCKBACK = 20;       // speed a hit duck is pushed at
 const HIT_TIME = .21;       // seconds into a swing when the bat connects
 export const SWING_TIME = .6;
+export const HEALTH = 5;     // hits a duck can take
 
 export function createPlayer() {
   return {
@@ -20,6 +21,7 @@ export function createPlayer() {
     swingTime: null,        // seconds into the current swing, or null
     aim: 0,                 // direction of the current swing
     nextAim: null,          // direction of a swing waiting to start, or null
+    health: HEALTH,
   };
 }
 

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>3D duck test</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=block" />
     <style>
       body {
         margin: 0;
@@ -16,6 +17,81 @@
       canvas {
         display: block;
       }
+      #start {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: "Cherry Bomb One", ui-rounded, system-ui;
+        color: #fffdf6;
+      }
+      #start h1 {
+        width: min(92vw, 700px);
+        margin: 0;
+        font-weight: 400;
+      }
+      #start svg {
+        display: block;
+        overflow: visible;
+        filter: drop-shadow(0 6px 0 #8fb573);
+      }
+      #start text {
+        fill: currentColor;
+        font-size: 150px;
+        text-anchor: middle;
+      }
+      #play {
+        position: relative;
+        margin-top: calc(min(92vw, 700px) * -0.12); /* tucked under the arch */
+        padding: 14px 46px 24px;
+        border: 0;
+        outline: none;
+        border-radius: 50% / 56% 56% 48% 48%;
+        background: radial-gradient(circle at 50% 20%, #ffeb94b3, #f7c93bcc 75%);
+        box-shadow:
+          inset 0 -10px 14px #e39a2499,
+          inset 0 6px 12px #fffbe0b3,
+          0 10px 18px #6b8f4e59;
+        color: inherit;
+        font: inherit;
+        font-size: 52px;
+        line-height: 1;
+        text-shadow: 0 4px 0 #d9952b;
+        cursor: pointer;
+        transition: scale 0.25s cubic-bezier(0.3, 2.5, 0.5, 1);
+        animation: bob 2.4s ease-in-out infinite;
+      }
+      /* the shine on the bubble */
+      #play::before {
+        content: "";
+        position: absolute;
+        left: 17%;
+        top: 13%;
+        width: 20%;
+        height: 13%;
+        border-radius: 50%;
+        background: #fffffff0;
+        rotate: -20deg;
+      }
+      #play:hover {
+        scale: 1.08;
+      }
+      #play:active {
+        scale: 1.12 0.86;
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-6px) scale(1.03, 0.97);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #play {
+          animation: none;
+        }
+      }
     </style>
     <script type="importmap">
       {
@@ -27,6 +103,15 @@
   </head>
   <body>
     <noscript>This page needs JavaScript.</noscript>
+    <div id="start">
+      <h1>
+        <svg viewBox="0 0 600 250" role="img" aria-label="wacaduc">
+          <path id="arch" d="M 30 225 Q 300 65 570 225" fill="none" />
+          <text><textPath href="#arch" startOffset="50%">wacaduc</textPath></text>
+        </svg>
+      </h1>
+      <button id="play" autofocus>play</button>
+    </div>
     <script type="module">
       import { Clock } from "three";
       import { createPlayer, knockBack, step } from "./rules.js";
@@ -34,25 +119,50 @@
       import { createWorld } from "./world.js";
       import { createDuck } from "./duck3d.js";
       import { createOthers } from "./others.js";
+      import { createWanderers } from "./start.js";
 
       const world = createWorld();
-      const readInput = createInput(world.camera);
-      const player = createPlayer();
-      player.x = Math.random() * 8 - 4; // so ducks don't all start on top of each other
-      player.z = Math.random() * 8 - 4;
-      const duck = createDuck();
-      world.scene.add(duck.group);
-      const others = createOthers(world.scene, (direction) => {
-        knockBack(player, direction);
-        duck.hit();
+      const wanderers = createWanderers(world.scene, world.camera);
+      let tick = (dt) => {
+        wanderers.update(dt);
+        world.follow({ x: 0, z: 0 }, dt);
+      };
+
+      document.getElementById("play").addEventListener("click", () => {
+        document.getElementById("start").remove();
+        wanderers.remove();
+        tick = createGame();
       });
 
-      function tick(dt) {
-        const batConnects = step(player, readInput(player), dt, others.positions());
-        if (batConnects) others.whack(player);
-        duck.show(player, dt, others.ducks());
-        others.update(player, dt, duck);
-        world.follow(player, dt);
+      function createGame() {
+        const readInput = createInput(world.camera);
+        const player = createPlayer();
+        start();
+        const duck = createDuck();
+        world.scene.add(duck.group);
+        const others = createOthers(world.scene, (direction) => {
+          duck.hit();
+          if (player.health === 0) return;
+          knockBack(player, direction);
+          player.health--;
+          if (player.health === 0) setTimeout(start, 700); // after the bounce
+        });
+
+        // Full health, at a random spot so ducks don't all start on top of each other
+        function start() {
+          Object.assign(player, createPlayer(), {
+            x: Math.random() * 8 - 4,
+            z: Math.random() * 8 - 4,
+          });
+        }
+
+        return (dt) => {
+          const batConnects = step(player, readInput(player), dt, others.positions());
+          if (batConnects) others.whack(player);
+          duck.show(player, dt, others.ducks());
+          others.update(player, dt, duck);
+          world.follow(player, dt);
+        };
       }
 
       const clock = new Clock();

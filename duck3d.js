@@ -4,7 +4,7 @@
 //   duck.show(player, dt, otherDucks);   // every frame, with a player from rules.js
 import * as THREE from 'three';
 import { quack } from './quack.js';
-import { SWING_TIME } from './rules.js';
+import { HEALTH, SWING_TIME } from './rules.js';
 
 export function createDuck() {
   const mat = (color, extra) => new THREE.MeshPhysicalMaterial({
@@ -145,12 +145,26 @@ export function createDuck() {
     const drop = new THREE.Mesh(dropGeo, dropMat);
     spoke.add(drop); return { drop, length: i%2 ? .13 : .2 };
   });
+  // Health bar above the head
+  const bar = pivot(group, 0, 2.95, 0);
+  bar.rotation.order = 'YXZ';
+  function pill(width, height, color) {
+    const w = width/2, r = height/2, shape = new THREE.Shape();
+    shape.absarc(w-r, 0, r, -Math.PI/2, Math.PI/2).absarc(r-w, 0, r, Math.PI/2, Math.PI*1.5);
+    return new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color }));
+  }
+  const BAR_WIDTH = 1.3, fill = pill(BAR_WIDTH, .13, 0xffffff);
+  const GREEN = new THREE.Color(0x7fcf5f), YELLOW = new THREE.Color(0xffd046), RED = new THREE.Color(0xff5a4d);
+  fill.position.z = .01;
+  bar.add(pill(BAR_WIDTH+.09, .22, 0xfffdf6), fill);
+  let shownHealth = 1;                          // 0 empty, 1 full
+
   let hurt = 0;                                 // seconds of the burst left
   function hit() { hurt = HURT_TIME; quack(); }
 
   let time = 0, step = 0;
   let reach = 1;                                // how far the bat can move from rest before touching someone
-  function show({ x, z, heading, walk, swingTime }, dt, otherDucks = []) {
+  function show({ x, z, heading, walk, swingTime, health }, dt, otherDucks = []) {
     group.position.set(x, 0, z);
     group.rotation.y = heading;
     time += dt; step += dt*11*walk;
@@ -159,6 +173,13 @@ export function createDuck() {
     const pop = Math.sin(Math.min(1, t*1.5)*Math.PI*.7)/Math.sin(Math.PI*.7);   // overshoots, then settles
     const size = pop*Math.min(1, (1-t)*4);                   // shrinks away at the end
     group.position.y = Math.sin(t*Math.PI)*JUMP;
+    shownHealth += (health/HEALTH - shownHealth)*(1 - Math.exp(-dt*12));
+    fill.scale.x = Math.max(.001, Math.min(1, shownHealth));
+    fill.position.x = (fill.scale.x-1)*BAR_WIDTH/2;          // empties from the right
+    if (shownHealth > .5) fill.material.color.lerpColors(YELLOW, GREEN, Math.min(1, (shownHealth-.5)/.5));
+    else fill.material.color.lerpColors(RED, YELLOW, Math.max(0, (shownHealth-.2)/.3));   // fully red on the last hit
+    bar.rotation.set(-.73, -heading, 0);
+    bar.visible = health !== null;
     burst.visible = hurt > 0;
     burst.rotation.set(-.73, -heading, 0);                   // face the camera
     drops.forEach(({ drop, length }) => {
@@ -193,5 +214,9 @@ export function createDuck() {
     const blink = time%3.4 > 3.28 ? .1 : 1;
     eyes.forEach(e => e.scale.y = blink);
   }
-  return { group, batLine, show, hit };
+  function remove() {
+    group.removeFromParent();
+    group.traverse(part => { part.geometry?.dispose(); part.material?.dispose(); });
+  }
+  return { group, batLine, show, hit, remove };
 }

@@ -11,6 +11,7 @@ const FILES = {
   '/quack.js': 'quack.js',
   '/quack.mp3': 'quack.mp3',
   '/rules.js': 'rules.js',
+  '/start.js': 'start.js',
   '/world.js': 'world.js',
 };
 
@@ -46,9 +47,9 @@ function readMessage(data) {
   try { return JSON.parse(data); } catch { return null; }
 }
 
-// A duck is [x, z, heading, walk, swingTime], where swingTime can be null
+// A duck is [x, z, heading, walk, swingTime, health], where swingTime can be null
 function isDuck(message) {
-  return Array.isArray(message) && message.length === 5
+  return Array.isArray(message) && message.length === 6
     && message.every((n, i) => Number.isFinite(n) || (i === 4 && n === null));
 }
 
