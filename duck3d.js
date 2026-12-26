@@ -1,8 +1,9 @@
 // The duck model and its animation. Stands on y = 0, about 2.6 units tall.
 //   const duck = createDuck();
 //   scene.add(duck.group);
-//   duck.show(player, dt);   // every frame, with a player from rules.js
+//   duck.show(player, dt, otherDucks);   // every frame, with a player from rules.js
 import * as THREE from 'three';
+import { quack } from './quack.js';
 import { SWING_TIME } from './rules.js';
 
 export function createDuck() {
@@ -111,18 +112,58 @@ export function createDuck() {
     [.14, 1, 1.35, -1,   -2,             -.6, -.06],     // wind up
     [.27, 1, 1.4,  1.45, -3.1,           .6,  .14],      // whack
     [.35, 1, 1.5,  1.7,  -3.4,           .75, .1],       // follow through
-    [SWING_TIME, 0, 0, 0, REST-Math.PI*2, 0,  0],
+    [SWING_TIME, 0, 0, 0, REST,      0,   0],
   ];
   function swingPose(t) {
     let i = 1; while (i < SWING.length-1 && t > SWING[i][0]) i++;
     const a = SWING[i-1], b = SWING[i], k = THREE.MathUtils.smoothstep(t, a[0], b[0]);
     return a.map((v, j) => v + (b[j]-v)*k);
   }
+  // Points along the bat, for keeping it out of other ducks and their bats
+  const BAT_RADIUS = .14, batLine = Array.from({ length: 7 }, () => new THREE.Vector3());
+  const bodyRadius = y => (outline.find(p => p.y >= y && p.x > .1) ?? { x: 0 }).x;
+  function placeBatLine() {
+    bat.updateWorldMatrix(true, false);
+    batLine.forEach((p, i) => bat.localToWorld(p.set(0, i/6*.98, 0)));
+  }
+  const batTouches = other => batLine.some(p =>
+    Math.hypot(p.x-other.group.position.x, p.z-other.group.position.z) < bodyRadius(p.y) + BAT_RADIUS
+    || other.batLine.some(q => p.distanceTo(q) < BAT_RADIUS*2));
+
+  // Chubby little drops that pop out around the head after being hit
+  const HURT_TIME = .5;
+  const dropGeo = new THREE.SphereGeometry(1, 20, 16), G = dropGeo.attributes.position;
+  for (let i = 0; i < G.count; i++) {           // slimmer toward the duck
+    const slim = .7 + G.getY(i)*.3;
+    G.setXYZ(i, G.getX(i)*slim, G.getY(i), G.getZ(i)*slim);
+  }
+  const dropMat = new THREE.MeshBasicMaterial({ color: 0xff9c8c });
+  const burst = pivot(group, 0, 1.5, 0);
+  burst.rotation.order = 'YXZ';
+  const drops = [-1.1, -.55, 0, .55, 1.1].map((angle, i) => {
+    const spoke = pivot(burst, 0, 0, 0); spoke.rotation.z = angle;
+    const drop = new THREE.Mesh(dropGeo, dropMat);
+    spoke.add(drop); return { drop, length: i%2 ? .13 : .2 };
+  });
+  let hurt = 0;                                 // seconds of the burst left
+  function hit() { hurt = HURT_TIME; quack(); }
+
   let time = 0, step = 0;
-  function show({ x, z, heading, walk, swingTime }, dt) {
+  let reach = 1;                                // how far the bat can move from rest before touching someone
+  function show({ x, z, heading, walk, swingTime }, dt, otherDucks = []) {
     group.position.set(x, 0, z);
     group.rotation.y = heading;
     time += dt; step += dt*11*walk;
+    hurt = Math.max(0, hurt-dt);
+    const t = 1 - hurt/HURT_TIME;                            // 0 to 1 through the burst
+    const pop = Math.sin(Math.min(1, t*1.5)*Math.PI*.7)/Math.sin(Math.PI*.7);   // overshoots, then settles
+    const size = pop*Math.min(1, (1-t)*4);                   // shrinks away at the end
+    burst.visible = hurt > 0;
+    burst.rotation.set(-.73, -heading, 0);                   // face the camera
+    drops.forEach(({ drop, length }) => {
+      drop.position.y = 1.1 + pop*.3;
+      drop.scale.set(.085*size, length*size, .085*size);
+    });
     const s = Math.sin(step), breathe = Math.sin(time*2.4)*(1-walk);
     torso.position.y = Math.abs(Math.cos(step))*.07*walk;
     torso.rotation.set(.07*walk, s*.06*walk, -s*.11*walk);
@@ -135,15 +176,21 @@ export function createDuck() {
     });
     const flap = .05 + breathe*.03 + (.3 + Math.sin(step*2)*.16)*walk;
     const [, w, raise, sweep, batAngle, twist, lean] = swingPose(swingTime ?? 0);
-    wings[0].rotation.set(0, sweep, -(flap*(1-w) + raise));
     wings[1].rotation.z = flap*(1-w) + .75*w;    // other wing sticks out for balance
-    bat.rotation.set(batAngle, 0, .18*(1-w));
-    torso.rotation.y += twist; torso.rotation.x += lean;
+    const near = otherDucks.filter(other => group.position.distanceTo(other.group.position) < 5);
+    const tilt = torso.rotation.x, turn = torso.rotation.y;
+    for (reach = Math.min(1, reach + dt*8); ; reach = Math.max(0, reach-.05)) {
+      torso.rotation.x = tilt + lean*reach; torso.rotation.y = turn + twist*reach;
+      wings[0].rotation.set(0, sweep*reach, -(.05 + (flap*(1-w) + raise - .05)*reach));
+      bat.rotation.set(REST + (batAngle-REST)*reach, 0, .18*(1-w*reach));
+      placeBatLine();
+      if (reach === 0 || !near.some(batTouches)) break;
+    }
     leaves.forEach(l => l.rotation.z = Math.sin(step*2)*.13*walk + breathe*.03);
     sprout.rotation.z = s*.1*walk;
     tail.rotation.y = s*.35*walk;
     const blink = time%3.4 > 3.28 ? .1 : 1;
     eyes.forEach(e => e.scale.y = blink);
   }
-  return { group, show };
+  return { group, batLine, show, hit };
 }

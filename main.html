@@ -29,7 +29,7 @@
     <noscript>This page needs JavaScript.</noscript>
     <script type="module">
       import { Clock } from "three";
-      import { createPlayer, step } from "./rules.js";
+      import { createPlayer, knockBack, step } from "./rules.js";
       import { createInput } from "./input.js";
       import { createWorld } from "./world.js";
       import { createDuck } from "./duck3d.js";
@@ -42,12 +42,16 @@
       player.z = Math.random() * 8 - 4;
       const duck = createDuck();
       world.scene.add(duck.group);
-      const showOthers = createOthers(world.scene);
+      const others = createOthers(world.scene, (direction) => {
+        knockBack(player, direction);
+        duck.hit();
+      });
 
       function tick(dt) {
-        step(player, readInput(player), dt);
-        duck.show(player, dt);
-        showOthers(player, dt);
+        const batConnects = step(player, readInput(player), dt, others.positions());
+        if (batConnects) others.whack(player);
+        duck.show(player, dt, others.ducks());
+        others.update(player, dt, duck);
         world.follow(player, dt);
       }
 
