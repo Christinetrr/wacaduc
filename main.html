@@ -33,16 +33,21 @@
       import { createInput } from "./input.js";
       import { createWorld } from "./world.js";
       import { createDuck } from "./duck3d.js";
+      import { createOthers } from "./others.js";
 
       const world = createWorld();
       const readInput = createInput(world.camera);
       const player = createPlayer();
+      player.x = Math.random() * 8 - 4; // so ducks don't all start on top of each other
+      player.z = Math.random() * 8 - 4;
       const duck = createDuck();
       world.scene.add(duck.group);
+      const showOthers = createOthers(world.scene);
 
       function tick(dt) {
         step(player, readInput(player), dt);
         duck.show(player, dt);
+        showOthers(player, dt);
         world.follow(player, dt);
       }
 
