@@ -8,7 +8,7 @@ const TURN = 9;             // how quickly it turns while walking
 const SWING_TURN = 22;      // ...and while swinging
 const REACH = 3.1;          // how far away the bat can hit a duck
 const REACH_ANGLE = 1.2;    // ...and how far to either side, in radians
-const KNOCKBACK = 9;        // speed a hit duck is pushed at
+const KNOCKBACK = 20;       // speed a hit duck is pushed at
 const HIT_TIME = .21;       // seconds into a swing when the bat connects
 export const SWING_TIME = .6;
 

@@ -131,7 +131,7 @@ export function createDuck() {
     || other.batLine.some(q => p.distanceTo(q) < BAT_RADIUS*2));
 
   // Chubby little drops that pop out around the head after being hit
-  const HURT_TIME = .5;
+  const HURT_TIME = .5, JUMP = .7;               // seconds, and how high it hops
   const dropGeo = new THREE.SphereGeometry(1, 20, 16), G = dropGeo.attributes.position;
   for (let i = 0; i < G.count; i++) {           // slimmer toward the duck
     const slim = .7 + G.getY(i)*.3;
@@ -158,6 +158,7 @@ export function createDuck() {
     const t = 1 - hurt/HURT_TIME;                            // 0 to 1 through the burst
     const pop = Math.sin(Math.min(1, t*1.5)*Math.PI*.7)/Math.sin(Math.PI*.7);   // overshoots, then settles
     const size = pop*Math.min(1, (1-t)*4);                   // shrinks away at the end
+    group.position.y = Math.sin(t*Math.PI)*JUMP;
     burst.visible = hurt > 0;
     burst.rotation.set(-.73, -heading, 0);                   // face the camera
     drops.forEach(({ drop, length }) => {
