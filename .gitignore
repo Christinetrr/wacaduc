@@ -1,2 +1,3 @@
 node_modules/
 client/sounds/footsteps.mp3
+.DS_Store
