@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>wacaduc</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=block" />
     <link rel="stylesheet" href="css/style.css" />
@@ -51,12 +51,23 @@
     <div id="lobby" hidden>
       <p id="game-code"></p>
       <button id="start-game">start game</button>
-      <p id="waiting">waiting for the host...</p>
+      <p id="waiting"></p>
     </div>
     <div id="leaderboard" role="status" hidden>
       <h2>leaderboard</h2>
       <ol></ol>
     </div>
+    <button id="open-menu" aria-label="menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </button>
+    <dialog id="game-menu" aria-label="menu">
+      <form method="dialog">
+        <label>volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+        <button>keep playing</button>
+        <button id="quit-to-lobby">quit to lobby</button>
+        <button id="quit-to-main" type="button">quit to main menu</button>
+      </form>
+    </dialog>
     <script type="module" src="js/main.js"></script>
   </body>
 </html>

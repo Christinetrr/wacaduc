@@ -12,7 +12,7 @@ export function connectPlayers(server) {
   new WebSocketServer({ server, maxPayload: 8192 }).on('connection', join);
   setInterval(() => {
     for (const game of allGames()) {
-      tellPositions(game.players);
+      tellPositions(game);
       checkRound(game, tellRoom);
     }
   }, SEND_EVERY);
@@ -22,7 +22,7 @@ export function connectPlayers(server) {
 function join(socket, { url }) {
   const game = openGame(url.match(/\?game=([A-Z]{4})$/)?.[1]), { players } = game;
   const id = nextId++;
-  const player = { socket, duck: null, name: null, wins: 0, seen: 0 };   // guests don't have a name
+  const player = { socket, duck: null, name: null, wins: 0, seen: 0, playing: game.started };   // guests don't have a name
   let checked = false;          // each connection can show one token
 
   players.set(id, player);
@@ -35,9 +35,13 @@ function join(socket, { url }) {
   socket.on('message', async data => {
     const message = parse(data);
     if (isDuck(message)) Object.assign(player, { duck: message, seen: Date.now() });
-    else if (isHit(message, players)) tellHit(players, id, message);
+    else if (isHit(message, players)) tellHit(game, id, message);
     else if (message?.start && id === hostOf(game)) {
       startRound(game);
+      tellRoom(game);
+    }
+    else if (message?.quit) {
+      player.playing = false;
       tellRoom(game);
     }
     else if (isToken(message) && !checked) {
@@ -60,23 +64,29 @@ function isDuck(message) {
 const isHit = (message, players) => players.has(message?.hit) && Number.isFinite(message.direction);
 const isToken = message => /^[\w.-]+$/.test(message?.token ?? '');
 
-// Tells everyone which game they're in, if it has started, if they're the host, and the leaderboard after a round
+// Tells everyone about their game: if a round has started, if they're playing in it, if they're the host,
+// and the leaderboard afterwards
 function tellRoom(game) {
   const { code, players, started } = game, host = hostOf(game);
-  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host, leaderboard: leaderboardFor(game, id) }));
+  for (const [id, { socket, playing }] of players) {
+    socket.send(JSON.stringify({ code, started, playing, host: id === host, leaderboard: leaderboardFor(game, id) }));
+  }
 }
 
-function tellPositions(players) {
+// Players only see others in the same place: the lobby or the arena
+function tellPositions({ players }) {
   const here = [...players].filter(([, player]) => isActive(player));
-  for (const [id, { socket }] of here) {
-    const others = here.filter(([other]) => other !== id);
+  for (const [id, { socket, playing }] of here) {
+    const others = here.filter(([other, player]) => other !== id && player.playing === playing);
     socket.send(JSON.stringify(others.map(([other, { duck, name }]) => [other, ...duck, name])));
   }
 }
 
 // Tells everyone but the attacker, who has already seen it
-function tellHit(players, attacker, { hit, direction }) {
-  for (const [id, { socket }] of players) {
-    if (id !== attacker) socket.send(JSON.stringify({ hit: id === hit ? 'you' : hit, direction }));
+function tellHit({ players }, attacker, { hit, direction }) {
+  const place = players.get(attacker).playing;
+  if (players.get(hit).playing !== place) return;
+  for (const [id, { socket, playing }] of players) {
+    if (id !== attacker && playing === place) socket.send(JSON.stringify({ hit: id === hit ? 'you' : hit, direction }));
   }
 }

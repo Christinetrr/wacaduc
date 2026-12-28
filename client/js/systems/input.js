@@ -22,7 +22,9 @@ export function createInput(pick) {
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('pointerdown', e => {
-    if (e.isPrimary && e.button === 0) press = { x: e.clientX, y: e.clientY, time: performance.now() };
+    const spot = { x: e.clientX, y: e.clientY };
+    if (!e.isPrimary) tap = spot;               // a second finger swings while the first one walks
+    else if (e.button === 0) press = { ...spot, time: performance.now() };
   });
   addEventListener('pointermove', e => {
     if (e.isPrimary && press) Object.assign(press, { x: e.clientX, y: e.clientY });

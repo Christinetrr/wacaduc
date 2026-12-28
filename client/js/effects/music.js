@@ -1,4 +1,4 @@
-import { audio, loadSound } from "./audio.js";
+import { audio, loadSound, output } from "./audio.js";
 
 const VOLUME = 0.02; // 0 silent, 1 full; quiet enough to hear the quacks
 
@@ -8,6 +8,6 @@ export async function playMusic() {
   const music = new AudioBufferSourceNode(audio, { buffer, loop: true });
   music
     .connect(new GainNode(audio, { gain: VOLUME }))
-    .connect(audio.destination);
+    .connect(output);
   music.start();
 }

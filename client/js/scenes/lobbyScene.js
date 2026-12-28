@@ -14,8 +14,11 @@ export function lobbyScene(world, player, send) {
   return {
     showRoom(room) {
       code.textContent = `game code: ${room.code}`;
-      startGame.hidden = !room.host;
-      waiting.hidden = room.host;
+      startGame.hidden = !room.host || room.started;
+      waiting.hidden = !startGame.hidden;
+      waiting.textContent = room.started
+        ? "round in progress..."
+        : "waiting for the host...";
     },
     leave() {
       lobby.hidden = true;

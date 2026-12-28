@@ -5,6 +5,7 @@ import { createSkyPlatform } from './skyPlatform.js';
 
 const CAMERA = new THREE.Vector3(0, 9, 10);     // raise y for a steeper top-down view
 const SUN = new THREE.Vector3(-5, 11, 6);
+const NARROW = .9;                              // on screens narrower than this shape, the camera moves back
 const FOLLOW = 5;                               // how quickly the camera catches up
 
 // Draws everything, from a camera that follows the player around one of the places
@@ -13,17 +14,20 @@ export function createWorld() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  document.body.append(renderer.domElement);
+  const canvas = renderer.domElement;
+  document.body.append(canvas);
 
   const places = { meadow: createMeadow(), sky: createSkyPlatform() };
   const scene = new THREE.Scene(), sun = createSun();
   scene.add(sun, sun.target, places.meadow.group, places.sky.group);
 
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+  let zoomOut = 1;
   function resize() {
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
     camera.updateProjectionMatrix();
+    zoomOut = Math.max(1, NARROW / camera.aspect);
   }
   addEventListener('resize', resize);
   resize();
@@ -34,7 +38,7 @@ export function createWorld() {
     justArrived = true;
     for (const { group } of Object.values(places)) group.visible = group === place.group;
     scene.background = new THREE.Color(place.sky);
-    scene.fog = new THREE.Fog(place.sky, 17, 34);
+    scene.fog = new THREE.Fog(place.sky);
   }
   goTo('meadow');
 
@@ -44,7 +48,8 @@ export function createWorld() {
     justArrived = false;
     focus.x += (player.x - focus.x) * amount;
     focus.z += (player.z - focus.z) * amount;
-    camera.position.copy(focus).add(CAMERA);
+    camera.position.copy(focus).addScaledVector(CAMERA, zoomOut);
+    Object.assign(scene.fog, { near: 17 * zoomOut, far: 34 * zoomOut });
     camera.lookAt(focus.x, .9, focus.z);
     sun.target.position.copy(focus);
     sun.position.copy(focus).add(SUN);
@@ -55,7 +60,7 @@ export function createWorld() {
   // The point under a spot on the screen, at a given height
   const ray = new THREE.Raycaster();
   function pick(x, y, height = 0) {
-    ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+    ray.setFromCamera(new THREE.Vector2(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2), camera);
     return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
   }
 
