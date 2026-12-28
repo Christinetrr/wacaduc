@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createHitBurst } from '../effects/hitBurst.js';
+import { createPuffCloud } from '../effects/puffCloud.js';
 import { quack } from '../effects/quack.js';
 import { SWING_TIME } from '../systems/combat.js';
 import { createNameplate } from '../ui/nameplate.js';
@@ -7,6 +8,7 @@ import { pivot } from '../utils/geometry.js';
 import { SIDES, bodyRadius, createDuckModel } from './duckModel.js';
 
 const HURT_TIME = .5;           // seconds
+const PUFF_TIME = .9;           // seconds
 const JUMP = .7;                // how high it hops when hit
 const FACE_CAMERA = -.73;       // tilt for the nameplate and burst
 
@@ -23,16 +25,19 @@ const SWING = [
 
 // A duck that stands on y = 0, about 2.6 units tall. Call show every frame with a player from systems/movement.js.
 export function createDuck() {
-  const { group, torso, eyes, batWing, freeWing, bat, tail, sprout, leaves, feet } = createDuckModel();
-  const nameplate = createNameplate(), burst = createHitBurst();
+  const { group: model, torso, eyes, batWing, freeWing, bat, tail, sprout, leaves, feet } = createDuckModel();
+  const nameplate = createNameplate(), burst = createHitBurst(), cloud = createPuffCloud();
+  const group = new THREE.Group();
   const signs = pivot(group);                   // turned back so they always face the camera
-  signs.add(nameplate.group, burst.group);
+  group.add(model);
+  signs.add(nameplate.group, burst.group, cloud.group);
   nameplate.group.position.y = 2.95;
   burst.group.position.y = 1.5;
   nameplate.group.rotation.x = burst.group.rotation.x = FACE_CAMERA;
 
   let time = 0, stride = 0;
   let hurt = 0;                                 // seconds of the hop left
+  let dead = 0;                                 // seconds since its health ran out
   let reach = 1;                                // how far the bat can swing before touching someone
   const batLine = Array.from({ length: 7 }, () => new THREE.Vector3());   // points along the bat
 
@@ -45,13 +50,17 @@ export function createDuck() {
     time += dt;
     stride += dt*11*walk;
     hurt = Math.max(0, hurt - dt);
+    dead = health === 0 ? dead + dt : 0;
     const hop = 1 - hurt/HURT_TIME;             // 0 to 1
+    const puff = THREE.MathUtils.clamp((dead - HURT_TIME)/PUFF_TIME, 0, 1);     // starts after the hop
 
     group.position.set(x, Math.sin(hop*Math.PI)*JUMP, z);
     group.rotation.y = heading;
     signs.rotation.y = -heading;
-    nameplate.show(health, dt);
+    model.visible = puff < .1;                  // gone once the cloud covers it
+    nameplate.show(model.visible ? health : null, dt);
     burst.show(hop);
+    cloud.show(puff);
 
     const sway = Math.sin(stride)*walk, bounce = Math.sin(stride*2)*walk, breath = Math.sin(time*2.4)*(1-walk);
     poseBody(walk, sway, bounce, breath);

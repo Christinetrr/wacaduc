@@ -67,7 +67,7 @@ export function createRemotePlayers(scene, { code, onCode, onHit }) {
     }
   }
 
-  const players = () => Array.from(others.values(), ({ shown }) => shown);
+  const players = () => Array.from(others.values(), ({ shown }) => shown).filter(({ health }) => health > 0);
   const ducks = () => Array.from(others.values(), ({ duck }) => duck);
   return { players, ducks, whack, update };
 }

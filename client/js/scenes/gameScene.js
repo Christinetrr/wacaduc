@@ -5,7 +5,8 @@ import { takeHit } from '../systems/combat.js';
 import { createInput } from '../systems/input.js';
 import { createPlayer, step } from '../systems/movement.js';
 
-const RESTART = 700;            // ms, enough to finish bouncing
+const RESTART = 1500;           // ms, enough to bounce and puff away
+const IDLE = { x: 0, z: 0, swing: null };
 
 // Your duck, everyone else's, and the fight between them. Without a code, it's a new game.
 export function gameScene(world, code) {
@@ -31,7 +32,8 @@ export function gameScene(world, code) {
   }
 
   return dt => {
-    const batConnects = step(player, readInput(player), dt, remotePlayers.players());
+    const input = readInput(player);
+    const batConnects = step(player, player.health > 0 ? input : IDLE, dt, remotePlayers.players());
     if (batConnects) remotePlayers.whack(player);
     duck.show(player, dt, remotePlayers.ducks());
     remotePlayers.update(player, duck, dt);
