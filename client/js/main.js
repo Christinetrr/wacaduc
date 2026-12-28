@@ -10,7 +10,7 @@ let update = startScene(world, (code) => {
   update = gameScene(world, code);
 });
 
-//playMusic();
+playMusic();
 
 const clock = new Clock();
 requestAnimationFrame(function frame() {
