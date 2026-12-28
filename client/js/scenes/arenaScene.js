@@ -1,6 +1,6 @@
-const ARRIVE = 1000; // ms, enough to puff away
+import { hideLeaderboard, showLeaderboard } from "../ui/leaderboard.js";
 
-const resultText = document.getElementById("result");
+const ARRIVE = 1000; // ms, enough to puff away
 
 export function arenaScene(world, player) {
   player.vanish();
@@ -10,13 +10,12 @@ export function arenaScene(world, player) {
   }, ARRIVE);
 
   return {
-    showRoom({ result }) {
-      resultText.textContent = result;
-      resultText.hidden = !result;
+    showRoom({ leaderboard }) {
+      if (leaderboard) showLeaderboard(leaderboard);
     },
     leave() {
       clearTimeout(arriving);
-      resultText.hidden = true;
+      hideLeaderboard();
     },
   };
 }

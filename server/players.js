@@ -1,7 +1,7 @@
 import { WebSocketServer } from 'ws';
 import { findUsername } from './accounts.js';
 import { allGames, hostOf, isActive, leaveGame, openGame } from './games.js';
-import { checkRound, resultFor, startRound } from './rounds.js';
+import { checkRound, leaderboardFor, startRound } from './rounds.js';
 
 const SEND_EVERY = 50;          // ms
 
@@ -22,7 +22,7 @@ export function connectPlayers(server) {
 function join(socket, { url }) {
   const game = openGame(url.match(/\?game=([A-Z]{4})$/)?.[1]), { players } = game;
   const id = nextId++;
-  const player = { socket, duck: null, name: null, seen: 0 };   // guests don't have a name
+  const player = { socket, duck: null, name: null, wins: 0, seen: 0 };   // guests don't have a name
   let checked = false;          // each connection can show one token
 
   players.set(id, player);
@@ -60,10 +60,10 @@ function isDuck(message) {
 const isHit = (message, players) => players.has(message?.hit) && Number.isFinite(message.direction);
 const isToken = message => /^[\w.-]+$/.test(message?.token ?? '');
 
-// Tells everyone which game they're in, if it has started, if they're the host, and who won
+// Tells everyone which game they're in, if it has started, if they're the host, and the leaderboard after a round
 function tellRoom(game) {
   const { code, players, started } = game, host = hostOf(game);
-  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host, result: resultFor(game, id) }));
+  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host, leaderboard: leaderboardFor(game, id) }));
 }
 
 function tellPositions(players) {
