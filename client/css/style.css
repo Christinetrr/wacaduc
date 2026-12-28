@@ -1,0 +1,139 @@
+:root {
+  --cream: #fffdf6;
+  --brown: #80603a;
+  --yellow: #fbdc7ce0; /* a little see-through */
+  --title-width: min(92vw, 700px);
+  --plain-font: ui-rounded, system-ui;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #cfe6bd;
+  touch-action: none;
+  user-select: none;
+}
+canvas {
+  display: block;
+}
+#start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: "Cherry Bomb One", var(--plain-font);
+  color: var(--cream);
+}
+#start h1 {
+  width: var(--title-width);
+  margin: 0;
+  font-weight: 400;
+}
+#start svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 6px 0 #8fb573);
+  pointer-events: none; /* its box overlaps the form, and would catch clicks */
+}
+#start text {
+  fill: currentColor;
+  font-size: 150px;
+  text-anchor: middle;
+}
+#play {
+  margin-top: calc(var(--title-width) * -0.12); /* tucked under the arch */
+  padding: 16px 44px 24px;
+  border: 0;
+  outline: none;
+  border-radius: 57% 43% 48% 52% / 58% 52% 48% 42%; /* a slightly lopsided pebble */
+  background: var(--yellow);
+  color: var(--brown);
+  font: inherit;
+  font-size: 50px;
+  line-height: 1;
+  cursor: pointer;
+  transition: scale 0.25s cubic-bezier(0.3, 2.5, 0.5, 1);
+  animation: bob 2.4s ease-in-out infinite;
+}
+/* each letter sits a little differently, like it was placed by hand */
+#play span {
+  display: inline-block;
+}
+#play span:nth-child(1) {
+  transform: rotate(-7deg);
+}
+#play span:nth-child(2) {
+  transform: translateY(-3px) rotate(4deg);
+}
+#play span:nth-child(3) {
+  transform: translateY(2px) rotate(-4deg);
+}
+#play span:nth-child(4) {
+  transform: translateY(-2px) rotate(8deg);
+}
+#play:hover {
+  scale: 1.08;
+}
+#play:active {
+  scale: 1.12 0.86;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) scale(1.03, 0.97);
+  }
+}
+#menu,
+#login {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--brown);
+  font-size: 22px;
+}
+#login {
+  flex-direction: column;
+  width: min(80vw, 280px);
+  margin-top: calc(var(--title-width) * -0.1);
+}
+#login input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #fffdf6e6;
+  color: inherit;
+  font: 600 17px var(--plain-font);
+  user-select: text;
+  -webkit-user-select: text;
+}
+#menu button,
+#login button {
+  padding: 6px 20px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#login #back {
+  background: none;
+}
+#message {
+  margin: 0;
+  text-align: center;
+  font: 600 16px var(--plain-font);
+}
+#start [hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #play {
+    animation: none;
+  }
+}

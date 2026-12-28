@@ -5,9 +5,10 @@ const audio = new AudioContext();
 for (const event of ['pointerup', 'keydown']) addEventListener(event, () => audio.resume());
 
 let sound;
-fetch('/quack.mp3')
+fetch('/sounds/quack.mp3')
   .then(response => response.arrayBuffer())
-  .then(async data => { sound = await audio.decodeAudioData(data); });
+  .then(data => audio.decodeAudioData(data))
+  .then(decoded => { sound = decoded; });
 
 export function quack() {
   if (!sound || audio.state !== 'running') return;

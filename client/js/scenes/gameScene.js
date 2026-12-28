@@ -1,0 +1,36 @@
+import { createDuck } from '../entities/duck.js';
+import { createRemotePlayers } from '../entities/remotePlayers.js';
+import { currentAccount } from '../network/auth.js';
+import { takeHit } from '../systems/combat.js';
+import { createInput } from '../systems/input.js';
+import { createPlayer, step } from '../systems/movement.js';
+
+const RESTART = 700;            // ms, enough to finish bouncing
+
+// Your duck, everyone else's, and the fight between them
+export function gameScene(world) {
+  const player = {}, duck = createDuck();
+  const readInput = createInput(world.pick);
+  const remotePlayers = createRemotePlayers(world.scene, direction => {
+    duck.hit();
+    if (player.health === 0) return;
+    takeHit(player, direction);
+    if (player.health === 0) setTimeout(restart, RESTART);
+  });
+  world.scene.add(duck.group);
+  currentAccount().then(account => duck.setName(account?.username), () => {});
+  restart();
+
+  // Full health, at a random spot so ducks don't all start on top of each other
+  function restart() {
+    Object.assign(player, createPlayer(), { x: Math.random() * 8 - 4, z: Math.random() * 8 - 4 });
+  }
+
+  return dt => {
+    const batConnects = step(player, readInput(player), dt, remotePlayers.players());
+    if (batConnects) remotePlayers.whack(player);
+    duck.show(player, dt, remotePlayers.ducks());
+    remotePlayers.update(player, duck, dt);
+    world.follow(player, dt);
+  };
+}

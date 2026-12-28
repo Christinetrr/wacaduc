@@ -1,6 +1,5 @@
-// The meadow, the light, and the camera that follows the player.
 import * as THREE from 'three';
-import { ease } from './rules.js';
+import { ease } from '../utils/math.js';
 
 const CAMERA = new THREE.Vector3(0, 9, 10);     // raise y for a steeper top-down view
 const SUN = new THREE.Vector3(-5, 11, 6);
@@ -41,7 +40,14 @@ export function createWorld() {
     renderer.render(scene, camera);
   }
 
-  return { scene, camera, follow };
+  // The point in the meadow under a spot on the screen, at a given height
+  const ray = new THREE.Raycaster();
+  function pick(x, y, height = 0) {
+    ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+    return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
+  }
+
+  return { scene, follow, pick };
 }
 
 function createSun() {

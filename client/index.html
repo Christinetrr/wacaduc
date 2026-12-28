@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>wacaduc</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=block" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <noscript>This page needs JavaScript.</noscript>
+    <div id="start">
+      <h1>
+        <svg viewBox="0 0 600 250" role="img" aria-label="wacaduc">
+          <path id="arch" d="M 30 225 Q 300 65 570 225" fill="none" />
+          <text><textPath href="#arch" startOffset="50%">wacaduc</textPath></text>
+        </svg>
+      </h1>
+      <button id="play" aria-label="play" autofocus><span>p</span><span>l</span><span>a</span><span>y</span></button>
+      <div id="menu" hidden>
+        <span id="hello"></span>
+        <button data-form="log in">log in</button>
+        <button data-form="sign up">sign up</button>
+        <button id="logout">log out</button>
+      </div>
+      <form id="login" hidden>
+        <input name="email" type="email" placeholder="email" aria-label="email" autocomplete="email" required />
+        <input name="password" type="password" placeholder="password" aria-label="password" minlength="6" required />
+        <input name="username" placeholder="username" aria-label="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,16}" title="3 to 16 letters, numbers or underscores" required />
+        <button id="send"></button>
+        <button id="back" type="button">back</button>
+        <p id="message" role="alert"></p>
+      </form>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
