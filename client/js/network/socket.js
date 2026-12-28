@@ -1,17 +1,19 @@
 import { getToken } from './auth.js';
 
-// Stays connected to the server. Calls onPlayers with everyone else's latest position,
-// and onHit with { hit, direction } when someone is hit. Returns a function to send messages.
-export function connect({ onPlayers, onHit }) {
+// Stays connected to the game with this code, or to a new one if there's no code.
+// Returns a function to send messages.
+export function connect({ code = '', onCode, onPlayers, onHit }) {
   let socket;
   open();
+  addEventListener('pagehide', () => socket.close());   // browsers can keep a page you've left connected
 
   function open() {
-    socket = new WebSocket(location.origin.replace('http', 'ws'));
+    socket = new WebSocket(`${location.origin.replace('http', 'ws')}?game=${code}`);
     socket.onopen = showToken;
     socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
       if (Array.isArray(message)) onPlayers(message);
+      else if (message.code) onCode(code = message.code);    // kept for reconnecting
       else onHit(message);
     };
     socket.onclose = () => {
@@ -31,4 +33,9 @@ export function connect({ onPlayers, onHit }) {
   }
 
   return send;
+}
+
+export async function gameExists(code) {
+  const response = await fetch(`/games/${code}`);
+  return response.ok;
 }

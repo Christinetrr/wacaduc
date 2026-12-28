@@ -7,15 +7,19 @@ import { createPlayer, step } from '../systems/movement.js';
 
 const RESTART = 700;            // ms, enough to finish bouncing
 
-// Your duck, everyone else's, and the fight between them
-export function gameScene(world) {
+// Your duck, everyone else's, and the fight between them. Without a code, it's a new game.
+export function gameScene(world, code) {
   const player = {}, duck = createDuck();
   const readInput = createInput(world.pick);
-  const remotePlayers = createRemotePlayers(world.scene, direction => {
-    duck.hit();
-    if (player.health === 0) return;
-    takeHit(player, direction);
-    if (player.health === 0) setTimeout(restart, RESTART);
+  const remotePlayers = createRemotePlayers(world.scene, {
+    code,
+    onCode: showCode,
+    onHit(direction) {
+      duck.hit();
+      if (player.health === 0) return;
+      takeHit(player, direction);
+      if (player.health === 0) setTimeout(restart, RESTART);
+    },
   });
   world.scene.add(duck.group);
   currentAccount().then(account => duck.setName(account?.username), () => {});
@@ -33,4 +37,10 @@ export function gameScene(world) {
     remotePlayers.update(player, duck, dt);
     world.follow(player, dt);
   };
+}
+
+function showCode(code) {
+  const label = document.getElementById('game-code');
+  label.textContent = `game code: ${code}`;
+  label.hidden = false;
 }

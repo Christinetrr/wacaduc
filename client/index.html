@@ -24,9 +24,10 @@
           <text><textPath href="#arch" startOffset="50%">wacaduc</textPath></text>
         </svg>
       </h1>
-      <button id="play" aria-label="play" autofocus><span>p</span><span>l</span><span>a</span><span>y</span></button>
+      <button id="play" aria-label="start" autofocus><span>s</span><span>t</span><span>a</span><span>r</span><span>t</span></button>
       <div id="menu" hidden>
         <span id="hello"></span>
+        <button id="open-join">join a game</button>
         <button data-form="log in">log in</button>
         <button data-form="sign up">sign up</button>
         <button id="logout">log out</button>
@@ -35,11 +36,18 @@
         <input name="email" type="email" placeholder="email" aria-label="email" autocomplete="email" required />
         <input name="password" type="password" placeholder="password" aria-label="password" minlength="6" required />
         <input name="username" placeholder="username" aria-label="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,16}" title="3 to 16 letters, numbers or underscores" required />
-        <button id="send"></button>
-        <button id="back" type="button">back</button>
-        <p id="message" role="alert"></p>
+        <button class="send"></button>
+        <button class="back" type="button">back</button>
+        <p class="message" role="alert"></p>
+      </form>
+      <form id="join" hidden>
+        <input name="code" placeholder="game code" aria-label="game code" autocomplete="off" pattern="[A-Za-z]{4}" maxlength="4" title="4 letters" required />
+        <button class="send">join</button>
+        <button class="back" type="button">back</button>
+        <p class="message" role="alert"></p>
       </form>
     </div>
+    <p id="game-code" hidden></p>
     <script type="module" src="js/main.js"></script>
   </body>
 </html>

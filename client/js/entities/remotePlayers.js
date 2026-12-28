@@ -8,11 +8,13 @@ const GLIDE = 14;               // how quickly the other ducks move to their lat
 const JUMP = 4;                 // further than this, a duck started again somewhere else
 
 // Tells the server about your duck and draws everyone else's.
-// Calls onHit with a direction when someone hits you.
-export function createRemotePlayers(scene, onHit) {
+// Calls onCode with the game's code, and onHit with a direction when someone hits you.
+export function createRemotePlayers(scene, { code, onCode, onHit }) {
   const others = new Map();     // id -> { duck, shown, latest }
   let sinceSent = 0;
   const send = connect({
+    code,
+    onCode,
     onPlayers: receive,
     onHit({ hit, direction }) {
       if (hit === 'you') onHit(direction);

@@ -7,8 +7,8 @@ const FORMS = {
   'pick a name': { fields: ['username'], submit: saveUsername },
 };
 
-const [play, menu, hello, logout, form, send, back, message] =
-  ['play', 'menu', 'hello', 'logout', 'login', 'send', 'back', 'message'].map(id => document.getElementById(id));
+const [play, menu, hello, logout, form] = ['play', 'menu', 'hello', 'logout', 'login'].map(id => document.getElementById(id));
+const [send, back, message] = ['.send', '.back', '.message'].map(name => form.querySelector(name));
 const formButtons = menu.querySelectorAll('[data-form]');
 
 export function createLoginForm() {

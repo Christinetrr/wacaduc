@@ -3,7 +3,7 @@
   --brown: #80603a;
   --yellow: #fbdc7ce0; /* a little see-through */
   --title-width: min(92vw, 700px);
-  --plain-font: ui-rounded, system-ui;
+  --bubbly-font: "Cherry Bomb One", ui-rounded, system-ui;
 }
 body {
   margin: 0;
@@ -24,7 +24,7 @@ canvas {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: "Cherry Bomb One", var(--plain-font);
+  font-family: var(--bubbly-font);
   color: var(--cream);
 }
 #start h1 {
@@ -52,7 +52,7 @@ canvas {
   background: var(--yellow);
   color: var(--brown);
   font: inherit;
-  font-size: 50px;
+  font-size: 38px;
   line-height: 1;
   cursor: pointer;
   transition: scale 0.25s cubic-bezier(0.3, 2.5, 0.5, 1);
@@ -62,16 +62,16 @@ canvas {
 #play span {
   display: inline-block;
 }
-#play span:nth-child(1) {
+#play span:nth-child(4n + 1) {
   transform: rotate(-7deg);
 }
-#play span:nth-child(2) {
+#play span:nth-child(4n + 2) {
   transform: translateY(-3px) rotate(4deg);
 }
-#play span:nth-child(3) {
+#play span:nth-child(4n + 3) {
   transform: translateY(2px) rotate(-4deg);
 }
-#play span:nth-child(4) {
+#play span:nth-child(4n + 4) {
   transform: translateY(-2px) rotate(8deg);
 }
 #play:hover {
@@ -86,20 +86,22 @@ canvas {
   }
 }
 #menu,
-#login {
+#start form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   margin-top: 10px;
   color: var(--brown);
   font-size: 22px;
 }
-#login {
+#start form {
   flex-direction: column;
   width: min(80vw, 280px);
   margin-top: calc(var(--title-width) * -0.1);
 }
-#login input {
+#start input {
   box-sizing: border-box;
   width: 100%;
   padding: 10px 20px;
@@ -107,27 +109,45 @@ canvas {
   border-radius: 99px;
   background: #fffdf6e6;
   color: inherit;
-  font: 600 17px var(--plain-font);
+  font: 18px var(--bubbly-font);
   user-select: text;
   -webkit-user-select: text;
 }
 #menu button,
-#login button {
+#start form button,
+#game-code {
   padding: 6px 20px 10px;
   border: 0;
   border-radius: 99px;
   background: var(--yellow);
+}
+#menu button,
+#start form button {
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-#login #back {
+#start form .back {
   background: none;
 }
-#message {
+#start .message {
   margin: 0;
   text-align: center;
-  font: 600 16px var(--plain-font);
+  font: 18px var(--bubbly-font);
+}
+#join input {
+  text-align: center;
+  text-transform: uppercase;
+}
+#game-code {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  translate: -50%;
+  margin: 0;
+  color: var(--brown);
+  font: 22px var(--bubbly-font);
+  white-space: nowrap;
 }
 #start [hidden] {
   display: none;
