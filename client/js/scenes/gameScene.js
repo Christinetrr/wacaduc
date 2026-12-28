@@ -1,6 +1,6 @@
 import { createDuck } from '../entities/duck.js';
 import { createRemotePlayers } from '../entities/remotePlayers.js';
-import { currentAccount } from '../network/auth.js';
+import { currentAccount } from '../connection/auth.js';
 import { takeHit } from '../systems/combat.js';
 import { createInput } from '../systems/input.js';
 import { createPlayer, step } from '../systems/movement.js';

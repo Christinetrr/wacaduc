@@ -1,6 +1,6 @@
 import { audio, loadSound } from "./audio.js";
 
-const VOLUME = 0.03; // 0 silent, 1 full; quiet enough to hear the quacks
+const VOLUME = 0.02; // 0 silent, 1 full; quiet enough to hear the quacks
 
 // Plays the background music on repeat
 export async function playMusic() {

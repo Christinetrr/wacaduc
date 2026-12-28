@@ -1,4 +1,4 @@
-import { gameExists } from '../network/socket.js';
+import { gameExists } from '../connection/socket.js';
 
 const [play, menu, open, form] = ['play', 'menu', 'open-join', 'join'].map(id => document.getElementById(id));
 const [send, back, message] = ['.send', '.back', '.message'].map(name => form.querySelector(name));

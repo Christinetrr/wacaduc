@@ -1,4 +1,4 @@
-import { connect } from '../network/socket.js';
+import { connect } from '../connection/socket.js';
 import { SWING_TIME, hitDirection } from '../systems/combat.js';
 import { angleBetween, ease } from '../utils/math.js';
 import { createDuck } from './duck.js';

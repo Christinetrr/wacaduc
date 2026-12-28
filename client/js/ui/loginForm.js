@@ -1,4 +1,4 @@
-import { currentAccount, logIn, logOut, saveUsername, signUp } from '../network/auth.js';
+import { currentAccount, logIn, logOut, saveUsername, signUp } from '../connection/auth.js';
 
 // What each version of the form asks for, and what happens when it's sent
 const FORMS = {
