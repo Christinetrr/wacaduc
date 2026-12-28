@@ -2,7 +2,6 @@ import { angleBetween, ease } from '../utils/math.js';
 import { HEALTH, advanceSwing, requestSwing } from './combat.js';
 
 const SPEED = 3.4;              // units per second
-const EDGE = 13;                // how far from the middle a duck can walk
 const PICKUP = 9;               // how quickly a duck reaches full speed, or stops
 const TURN = 9;                 // how quickly it turns while walking
 const SWING_TURN = 22;          // ...and while swinging
@@ -21,11 +20,12 @@ export function createPlayer() {
 }
 
 // input is { x, z, swing }: the direction to walk, and a heading to swing at or null.
-// Returns true on the frame the bat connects.
-export function step(player, input, dt, others) {
+// edge is how far from the middle a duck can walk. Returns true on the frame the bat connects.
+export function step(player, input, dt, others, edge) {
   if (input.swing !== null) requestSwing(player, input.swing);
   move(player, input, dt);
   keepApart(player, others);
+  stayInside(player, edge);
   return advanceSwing(player, dt);
 }
 
@@ -55,7 +55,10 @@ function keepApart(p, others) {
     p.x += x / distance * overlap;
     p.z += z / distance * overlap;
   }
-  const overshoot = Math.max(1, Math.hypot(p.x, p.z) / EDGE);
+}
+
+function stayInside(p, edge) {
+  const overshoot = Math.max(1, Math.hypot(p.x, p.z) / edge);
   p.x /= overshoot;
   p.z /= overshoot;
 }

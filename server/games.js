@@ -1,13 +1,21 @@
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';          // no vowels, so codes never spell anything
 
-const games = new Map();        // code -> { code, players }
+const games = new Map();        // code -> { code, players, started }
 
 export const allGames = () => games.values();
-export const gameExists = code => games.has(code);
+
+// The first player in the game. If they leave, it's whoever joined next.
+export const hostOf = ({ players }) => players.keys().next().value;
+
+// 204 if the game can be joined, 404 if it doesn't exist, 409 if it has already started
+export function gameStatus(code) {
+  if (!games.has(code)) return 404;
+  return games.get(code).started ? 409 : 204;
+}
 
 // The game with this code, or a new game if there's no code
 export function openGame(code = newCode()) {
-  if (!games.has(code)) games.set(code, { code, players: new Map() });
+  if (!games.has(code)) games.set(code, { code, players: new Map(), started: false });
   return games.get(code);
 }
 

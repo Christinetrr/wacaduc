@@ -1,9 +1,14 @@
-import { gameExists } from '../connection/socket.js';
+import { gameStatus } from '../connection/socket.js';
 
 const [play, menu, open, form] = ['play', 'menu', 'open-join', 'join'].map(id => document.getElementById(id));
 const [send, back, message] = ['.send', '.back', '.message'].map(name => form.querySelector(name));
 
-// Asks for a friend's game code, and calls onJoin with it if that game exists
+const PROBLEMS = {
+  404: "Can't find that game. Check the code!",
+  409: 'That game has already started!',
+};
+
+// Asks for a friend's game code, and calls onJoin with it if that game can be joined
 export function createJoinForm(onJoin) {
   open.addEventListener('click', () => show(true));
   back.addEventListener('click', () => show(false));
@@ -11,12 +16,9 @@ export function createJoinForm(onJoin) {
     event.preventDefault();
     const code = form.code.value.toUpperCase();
     send.disabled = true;
-    try {
-      if (await gameExists(code)) onJoin(code);
-      else message.textContent = "Can't find that game. Check the code!";
-    } catch {
-      message.textContent = "Can't connect right now. Try again!";
-    }
+    const status = await gameStatus(code).catch(() => null);
+    if (status === 204) onJoin(code);
+    else message.textContent = PROBLEMS[status] ?? "Can't connect right now. Try again!";
     send.disabled = false;
   });
 }

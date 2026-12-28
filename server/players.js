@@ -1,6 +1,6 @@
 import { WebSocketServer } from 'ws';
 import { findUsername } from './accounts.js';
-import { allGames, leaveGame, openGame } from './games.js';
+import { allGames, hostOf, leaveGame, openGame } from './games.js';
 
 const SEND_EVERY = 50;          // ms
 const AWAY = 3000;              // ms of silence before a duck disappears
@@ -17,19 +17,26 @@ export function connectPlayers(server) {
 
 // Players connect with ?game=CODE, or without a code to start a new game
 function join(socket, { url }) {
-  const game = openGame(url.match(/\?game=([A-Z]{4})$/)?.[1]), { code, players } = game;
+  const game = openGame(url.match(/\?game=([A-Z]{4})$/)?.[1]), { players } = game;
   const id = nextId++;
   const player = { socket, duck: null, name: null, seen: 0 };   // guests don't have a name
   let checked = false;          // each connection can show one token
 
   players.set(id, player);
-  socket.send(JSON.stringify({ code }));
+  tellRoom(game);
   socket.on('error', () => socket.terminate());
-  socket.on('close', () => leaveGame(game, id));
+  socket.on('close', () => {
+    leaveGame(game, id);
+    tellRoom(game);
+  });
   socket.on('message', async data => {
     const message = parse(data);
     if (isDuck(message)) Object.assign(player, { duck: message, seen: Date.now() });
     else if (isHit(message, players)) tellHit(players, id, message);
+    else if (message?.start && id === hostOf(game)) {
+      game.started = true;
+      tellRoom(game);
+    }
     else if (isToken(message) && !checked) {
       checked = true;
       player.name = await findUsername(message.token);
@@ -49,6 +56,12 @@ function isDuck(message) {
 
 const isHit = (message, players) => players.has(message?.hit) && Number.isFinite(message.direction);
 const isToken = message => /^[\w.-]+$/.test(message?.token ?? '');
+
+// Tells everyone which game they're in, if it has started, and if they're the host
+function tellRoom(game) {
+  const { code, players, started } = game, host = hostOf(game);
+  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host }));
+}
 
 function tellPositions(players) {
   const here = [...players].filter(([, { seen }]) => Date.now() - seen < AWAY);

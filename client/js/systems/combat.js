@@ -14,8 +14,8 @@ export function hitDirection(player, other) {
   return inFront && Math.hypot(x, z) < REACH ? direction : null;
 }
 
-export function takeHit(player, direction) {
-  player.health--;
+export function takeHit(player, direction, damage) {
+  player.health -= damage;
   player.vx += Math.sin(direction) * KNOCKBACK;
   player.vz += Math.cos(direction) * KNOCKBACK;
 }

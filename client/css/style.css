@@ -115,14 +115,15 @@ canvas {
 }
 #menu button,
 #start form button,
-#game-code {
+#lobby * {
   padding: 6px 20px 10px;
   border: 0;
   border-radius: 99px;
   background: var(--yellow);
 }
 #menu button,
-#start form button {
+#start form button,
+#lobby button {
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -139,18 +140,24 @@ canvas {
   text-align: center;
   text-transform: uppercase;
 }
-#game-code {
+#lobby {
   position: absolute;
   top: 16px;
   left: 50%;
   translate: -50%;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   color: var(--brown);
   font: 22px var(--bubbly-font);
   white-space: nowrap;
 }
-#start [hidden] {
-  display: none;
+#lobby * {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   #play {

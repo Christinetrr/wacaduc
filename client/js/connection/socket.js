@@ -2,7 +2,7 @@ import { getToken } from './auth.js';
 
 // Stays connected to the game with this code, or to a new one if there's no code.
 // Returns a function to send messages.
-export function connect({ code = '', onCode, onPlayers, onHit }) {
+export function connect({ code = '', onRoom, onPlayers, onHit }) {
   let socket;
   open();
   addEventListener('pagehide', () => socket.close());   // browsers can keep a page you've left connected
@@ -13,8 +13,11 @@ export function connect({ code = '', onCode, onPlayers, onHit }) {
     socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
       if (Array.isArray(message)) onPlayers(message);
-      else if (message.code) onCode(code = message.code);    // kept for reconnecting
-      else onHit(message);
+      else if (message.hit) onHit(message);
+      else {
+        code = message.code;    // for reconnecting
+        onRoom(message);
+      }
     };
     socket.onclose = () => {
       onPlayers([]);
@@ -35,7 +38,8 @@ export function connect({ code = '', onCode, onPlayers, onHit }) {
   return send;
 }
 
-export async function gameExists(code) {
-  const response = await fetch(`/games/${code}`);
-  return response.ok;
+// 204 if the game can be joined, 404 if it doesn't exist, 409 if it has already started
+export async function gameStatus(code) {
+  const { status } = await fetch(`/games/${code}`);
+  return status;
 }
