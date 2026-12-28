@@ -1,9 +1,9 @@
 import { WebSocketServer } from 'ws';
 import { findUsername } from './accounts.js';
-import { allGames, hostOf, leaveGame, openGame } from './games.js';
+import { allGames, hostOf, isActive, leaveGame, openGame } from './games.js';
+import { checkRound, resultFor, startRound } from './rounds.js';
 
 const SEND_EVERY = 50;          // ms
-const AWAY = 3000;              // ms of silence before a duck disappears
 
 let nextId = 1;
 
@@ -11,7 +11,10 @@ let nextId = 1;
 export function connectPlayers(server) {
   new WebSocketServer({ server, maxPayload: 8192 }).on('connection', join);
   setInterval(() => {
-    for (const { players } of allGames()) tellPositions(players);
+    for (const game of allGames()) {
+      tellPositions(game.players);
+      checkRound(game, tellRoom);
+    }
   }, SEND_EVERY);
 }
 
@@ -34,7 +37,7 @@ function join(socket, { url }) {
     if (isDuck(message)) Object.assign(player, { duck: message, seen: Date.now() });
     else if (isHit(message, players)) tellHit(players, id, message);
     else if (message?.start && id === hostOf(game)) {
-      game.started = true;
+      startRound(game);
       tellRoom(game);
     }
     else if (isToken(message) && !checked) {
@@ -48,23 +51,23 @@ function parse(data) {
   try { return JSON.parse(data); } catch { return null; }
 }
 
-// A duck is [x, z, heading, walk, swingTime, health], where swingTime can be null
+// A duck is [x, z, heading, walk, swingTime, y, here], where swingTime can be null
 function isDuck(message) {
-  return Array.isArray(message) && message.length === 6
+  return Array.isArray(message) && message.length === 7
     && message.every((n, i) => Number.isFinite(n) || (i === 4 && n === null));
 }
 
 const isHit = (message, players) => players.has(message?.hit) && Number.isFinite(message.direction);
 const isToken = message => /^[\w.-]+$/.test(message?.token ?? '');
 
-// Tells everyone which game they're in, if it has started, and if they're the host
+// Tells everyone which game they're in, if it has started, if they're the host, and who won
 function tellRoom(game) {
   const { code, players, started } = game, host = hostOf(game);
-  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host }));
+  for (const [id, { socket }] of players) socket.send(JSON.stringify({ code, started, host: id === host, result: resultFor(game, id) }));
 }
 
 function tellPositions(players) {
-  const here = [...players].filter(([, { seen }]) => Date.now() - seen < AWAY);
+  const here = [...players].filter(([, player]) => isActive(player));
   for (const [id, { socket }] of here) {
     const others = here.filter(([other]) => other !== id);
     socket.send(JSON.stringify(others.map(([other, { duck, name }]) => [other, ...duck, name])));

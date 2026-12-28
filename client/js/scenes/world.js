@@ -59,10 +59,9 @@ export function createWorld() {
     return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -height), new THREE.Vector3());
   }
 
-  // How far from the middle a duck can walk
-  const edge = () => place.edge;
+  const ground = () => place;
 
-  return { scene, goTo, follow, pick, edge };
+  return { scene, goTo, follow, pick, ground };
 }
 
 function createSun() {

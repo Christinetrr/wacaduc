@@ -43,15 +43,15 @@ export function createDuck() {
   const group = new THREE.Group();
   const signs = pivot(group); // turned back so they always face the camera
   group.add(model);
-  signs.add(nameplate.group, burst.group, cloud.group);
-  nameplate.group.position.y = 2.95;
+  signs.add(nameplate.mesh, burst.group, cloud.group);
+  nameplate.mesh.position.y = 3.2;
   burst.group.position.y = 1.5;
-  nameplate.group.rotation.x = burst.group.rotation.x = FACE_CAMERA;
+  nameplate.mesh.rotation.x = burst.group.rotation.x = FACE_CAMERA;
 
   let time = 0,
     stride = 0;
   let hurt = 0; // seconds of the hop left
-  let here = true; // false once it has puffed away
+  let shown = true; // false once it has puffed away
   let puffed = Infinity; // seconds since it last puffed away or back
   let reach = 1; // how far the bat can swing before touching someone
   const batLine = Array.from({ length: 7 }, () => new THREE.Vector3()); // points along the bat
@@ -61,23 +61,18 @@ export function createDuck() {
     quack();
   }
 
-  function show(
-    { x, z, heading, walk, swingTime, health },
-    dt,
-    otherDucks,
-    showHealth = false,
-  ) {
+  function show({ x, y, z, heading, walk, swingTime, here }, dt, otherDucks) {
     time += dt;
     stride += dt * 11 * walk;
     hurt = Math.max(0, hurt - dt);
     const hop = 1 - hurt / HURT_TIME,
-      puff = updatePuff(health !== 0, dt); // both go from 0 to 1
+      puff = updatePuff(here, dt); // both go from 0 to 1
 
-    group.position.set(x, Math.sin(hop * Math.PI) * JUMP, z);
+    group.position.set(x, y + Math.sin(hop * Math.PI) * JUMP, z);
     group.rotation.y = heading;
     signs.rotation.y = -heading;
-    model.visible = here === puff > 0.1; // comes and goes while the cloud covers it
-    nameplate.show(model.visible ? health : null, showHealth, dt);
+    model.visible = shown === puff > 0.1; // comes and goes while the cloud covers it
+    nameplate.show(model.visible);
     burst.show(hop);
     cloud.show(puff);
 
@@ -95,10 +90,10 @@ export function createDuck() {
   }
 
   // Starts a puff when the duck should come or go, once it has landed
-  function updatePuff(alive, dt) {
+  function updatePuff(here, dt) {
     puffed += dt;
-    if (here !== alive && !hurt) {
-      here = alive;
+    if (shown !== here && !hurt) {
+      shown = here;
       puffed = 0;
     }
     return Math.min(1, puffed / PUFF_TIME);

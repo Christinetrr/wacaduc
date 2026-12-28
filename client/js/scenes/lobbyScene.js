@@ -7,17 +7,16 @@ const [lobby, code, startGame, waiting] = [
 
 export function lobbyScene(world, player, send) {
   world.goTo('meadow');
+  player.restart();
   lobby.hidden = false;
   startGame.onclick = () => send({ start: true });
   startGame.onpointerdown = (event) => event.stopPropagation();
   return {
-    showHealth: false,
     showRoom(room) {
       code.textContent = `game code: ${room.code}`;
       startGame.hidden = !room.host;
       waiting.hidden = room.host;
     },
-    hit: (direction) => player.hit(direction, 0),
     leave() {
       lobby.hidden = true;
     },

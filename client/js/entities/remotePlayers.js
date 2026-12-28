@@ -1,4 +1,5 @@
 import { SWING_TIME, hitDirection } from '../systems/combat.js';
+import { isFalling } from '../systems/movement.js';
 import { angleBetween, ease } from '../utils/math.js';
 import { createDuck } from './duck.js';
 
@@ -13,8 +14,8 @@ export function createRemotePlayers(scene, send) {
 
   function receive(players) {
     const gone = new Set(others.keys());
-    for (const [id, x, z, heading, walk, swingTime, health, name] of players) {
-      const latest = { x, z, heading, walk, swingTime, health };
+    for (const [id, x, z, heading, walk, swingTime, y, here, name] of players) {
+      const latest = { x, y, z, heading, walk, swingTime, here: Boolean(here) };
       gone.delete(id);
       if (!others.has(id)) join(id, latest);
       const other = others.get(id);
@@ -41,39 +42,42 @@ export function createRemotePlayers(scene, send) {
   function whack(player) {
     for (const [id, { duck, shown }] of others) {
       const direction = hitDirection(player, shown);
-      if (direction === null || shown.health === 0) continue;
+      if (direction === null || !isStanding(shown)) continue;
       duck.hit();
       send({ hit: id, direction });
     }
   }
 
-  function update({ x, z, heading, walk, swingTime, health }, myDuck, dt, showHealth) {
+  function update({ x, y, z, heading, walk, swingTime, here }, myDuck, dt) {
     sinceSent += dt;
     if (sinceSent >= SEND_EVERY) {
-      send([x, z, heading, walk, swingTime, health]);
+      send([x, z, heading, walk, swingTime, y, Number(here)]);
       sinceSent = 0;
     }
     const everyone = [myDuck, ...ducks()];
     for (const { duck, shown, latest } of others.values()) {
       glide(shown, latest, dt);
-      duck.show(shown, dt, everyone.filter(other => other !== duck), showHealth);
+      duck.show(shown, dt, everyone.filter(other => other !== duck));
     }
   }
 
-  const players = () => Array.from(others.values(), ({ shown }) => shown).filter(({ health }) => health > 0);
+  const players = () => Array.from(others.values(), ({ shown }) => shown).filter(isStanding);
   const ducks = () => Array.from(others.values(), ({ duck }) => duck);
   return { players, ducks, receive, hit, whack, update };
 }
 
+const isStanding = player => player.here && !isFalling(player);
+
 // Moves a duck smoothly between updates from the server
 function glide(shown, latest, dt) {
-  const cameBack = shown.health === 0 && latest.health > 0;
+  const cameBack = !isStanding(shown) && isStanding(latest);
   if (cameBack || Math.hypot(latest.x - shown.x, latest.z - shown.z) > JUMP) Object.assign(shown, latest);
-  const amount = ease(GLIDE, dt), { swingTime, health } = latest;
+  const amount = ease(GLIDE, dt), { swingTime, here } = latest;
   shown.x += (latest.x - shown.x) * amount;
+  shown.y += (latest.y - shown.y) * amount;
   shown.z += (latest.z - shown.z) * amount;
   shown.heading += angleBetween(shown.heading, latest.heading) * amount;
   shown.walk += (latest.walk - shown.walk) * amount;
-  Object.assign(shown, { swingTime, health });
+  Object.assign(shown, { swingTime, here });
   if (swingTime !== null) latest.swingTime = Math.min(SWING_TIME, swingTime + dt);
 }

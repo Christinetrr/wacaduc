@@ -1,7 +1,6 @@
 import { angleBetween } from '../utils/math.js';
 
 export const SWING_TIME = .6;   // seconds
-export const HEALTH = 5;        // hits a duck can take
 const HIT_TIME = .21;           // seconds into a swing when the bat connects
 const REACH = 3.1;              // how far away the bat can hit a duck
 const REACH_ANGLE = 1.2;        // ...and how far to either side, in radians
@@ -14,8 +13,7 @@ export function hitDirection(player, other) {
   return inFront && Math.hypot(x, z) < REACH ? direction : null;
 }
 
-export function takeHit(player, direction, damage) {
-  player.health -= damage;
+export function takeHit(player, direction) {
   player.vx += Math.sin(direction) * KNOCKBACK;
   player.vz += Math.cos(direction) * KNOCKBACK;
 }

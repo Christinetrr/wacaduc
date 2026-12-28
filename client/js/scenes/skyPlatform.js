@@ -16,7 +16,7 @@ const SIDE = curve([[0,-2.8],[RADIUS*.4,-2.5],[RADIUS*.8,-1.7],[RADIUS-.1,-.9],[
 export function createSkyPlatform() {
   const group = new THREE.Group(), clouds = createClouds();
   group.add(new THREE.HemisphereLight(0xffffff, 0xbfdcf0, 2), createPlatform(), clouds.group);
-  return { group, sky: SKY, edge: RADIUS - 1.3, update: clouds.update };
+  return { group, sky: SKY, edge: RADIUS - .35, cliff: true, update: clouds.update };
 }
 
 function createPlatform() {

@@ -23,9 +23,9 @@ export function gameScene(world, code) {
   }
 
   function onHit({ hit, direction }) {
-    if (hit === 'you') scene.hit(direction);
+    if (hit === 'you') player.hit(direction);
     else remotePlayers.hit(hit);
   }
 
-  return dt => player.update(dt, scene?.showHealth);
+  return player.update;
 }

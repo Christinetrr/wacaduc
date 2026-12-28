@@ -9,7 +9,7 @@ const random = (min, max) => min + Math.random() * (max - min);
 const randomSpot = () => ({ x: random(-6, 6), z: random(-6, 4) });
 
 // Ducks wandering around behind the start screen, keeping away from the cursor
-export function createNpcDucks({ scene, pick, edge }) {
+export function createNpcDucks({ scene, pick, ground }) {
   const listeners = new AbortController(), { signal } = listeners;
   let cursor = null;
   addEventListener('pointermove', e => { cursor = { x: e.clientX, y: e.clientY }; }, { signal });
@@ -18,7 +18,7 @@ export function createNpcDucks({ scene, pick, edge }) {
   const npcDucks = Array.from({ length: DUCKS }, () => {
     const duck = createDuck();
     scene.add(duck.group);
-    const player = { ...createPlayer(), ...randomSpot(), heading: random(-3, 3), health: null };
+    const player = { ...createPlayer(), ...randomSpot(), heading: random(-3, 3) };
     return { duck, player, goal: null, timeLeft: random(0, 2) };
   });
 
@@ -29,7 +29,7 @@ export function createNpcDucks({ scene, pick, edge }) {
       chooseGoal(npc, scary, dt);
       const goal = npc.goal ?? player;
       const input = { x: goal.x - player.x, z: goal.z - player.z, swing: null };
-      step(player, input, dt, rest.map(other => other.player), edge());
+      step(player, input, dt, rest.map(other => other.player), ground());
       duck.show(player, dt, rest.map(other => other.duck));
     }
   }

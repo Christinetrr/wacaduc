@@ -1,8 +1,12 @@
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';          // no vowels, so codes never spell anything
 
+const AWAY = 3000;              // ms of silence before a duck disappears
+
 const games = new Map();        // code -> { code, players, started }
 
 export const allGames = () => games.values();
+
+export const isActive = ({ seen }) => Date.now() - seen < AWAY;
 
 // The first player in the game. If they leave, it's whoever joined next.
 export const hostOf = ({ players }) => players.keys().next().value;

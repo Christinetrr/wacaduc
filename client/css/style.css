@@ -156,6 +156,19 @@ canvas {
 #lobby * {
   margin: 0;
 }
+#result {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  color: #fffdf6;
+  font: clamp(40px, 9vw, 80px) var(--bubbly-font);
+  text-align: center;
+  -webkit-text-stroke: 10px var(--brown);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
 [hidden] {
   display: none !important;
 }
