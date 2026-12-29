@@ -20,12 +20,6 @@ export function createGameMenu(onQuitToLobby) {
   quitToLobby.onclick = onQuitToLobby;
   quitToMain.onclick = () => location.reload();
 
-  // Clicks and keys in the menu shouldn't move the duck
-  for (const element of [openMenu, menu]) {
-    element.onpointerdown = (event) => event.stopPropagation();
-  }
-  menu.onkeydown = (event) => event.stopPropagation();
-
   return (canQuitToLobby) => {
     quitToLobby.hidden = !canQuitToLobby;
   };

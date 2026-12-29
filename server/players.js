@@ -18,11 +18,13 @@ export function connectPlayers(server) {
   }, SEND_EVERY);
 }
 
-// Players connect with ?game=CODE, or without a code to start a new game
+// Players connect with ?game=CODE, or without a code to start a new game.
+// If they lost connection while playing, &playing puts them back in the round.
 function join(socket, { url }) {
-  const game = openGame(url.match(/\?game=([A-Z]{4})$/)?.[1]), { players } = game;
+  const [, code, wasPlaying] = url.match(/\?game=([A-Z]{4})(&playing)?$/) ?? [];
+  const game = openGame(code), { players } = game;
   const id = nextId++;
-  const player = { socket, duck: null, name: null, wins: 0, seen: 0, playing: game.started };   // guests don't have a name
+  const player = { socket, duck: null, name: null, wins: 0, seen: 0, playing: game.started && Boolean(wasPlaying) };   // guests don't have a name
   let checked = false;          // each connection can show one token
 
   players.set(id, player);

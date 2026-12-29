@@ -28,30 +28,30 @@
       <button id="play" aria-label="start" autofocus><span>s</span><span>t</span><span>a</span><span>r</span><span>t</span></button>
       <div id="menu" hidden>
         <span id="hello"></span>
-        <button id="open-join">join a game</button>
-        <button data-form="log in">log in</button>
-        <button data-form="sign up">sign up</button>
-        <button id="logout">log out</button>
+        <button class="pill" id="open-join">join a game</button>
+        <button class="pill" data-form="log in">log in</button>
+        <button class="pill" data-form="sign up">sign up</button>
+        <button class="pill" id="logout">log out</button>
       </div>
       <form id="login" hidden>
         <input name="email" type="email" placeholder="email" aria-label="email" autocomplete="email" required />
         <input name="password" type="password" placeholder="password" aria-label="password" minlength="6" required />
         <input name="username" placeholder="username" aria-label="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,16}" title="3 to 16 letters, numbers or underscores" required />
-        <button class="send"></button>
-        <button class="back" type="button">back</button>
+        <button class="pill send"></button>
+        <button class="pill back" type="button">back</button>
         <p class="message" role="alert"></p>
       </form>
       <form id="join" hidden>
         <input name="code" placeholder="game code" aria-label="game code" autocomplete="off" pattern="[A-Za-z]{4}" maxlength="4" title="4 letters" required />
-        <button class="send">join</button>
-        <button class="back" type="button">back</button>
+        <button class="pill send">join</button>
+        <button class="pill back" type="button">back</button>
         <p class="message" role="alert"></p>
       </form>
     </div>
     <div id="lobby" hidden>
-      <p id="game-code"></p>
-      <button id="start-game">start game</button>
-      <p id="waiting"></p>
+      <p class="pill" id="game-code"></p>
+      <button class="pill" id="start-game">start game</button>
+      <p class="pill" id="waiting"></p>
     </div>
     <div id="leaderboard" role="status" hidden>
       <h2>leaderboard</h2>
@@ -63,9 +63,9 @@
     <dialog id="game-menu" aria-label="menu">
       <form method="dialog">
         <label>volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
-        <button>keep playing</button>
-        <button id="quit-to-lobby">quit to lobby</button>
-        <button id="quit-to-main" type="button">quit to main menu</button>
+        <button class="pill">keep playing</button>
+        <button class="pill" id="quit-to-lobby">quit to lobby</button>
+        <button class="pill" id="quit-to-main" type="button">quit to main menu</button>
       </form>
     </dialog>
     <script type="module" src="js/main.js"></script>

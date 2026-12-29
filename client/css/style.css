@@ -121,19 +121,13 @@ canvas {
   user-select: text;
   -webkit-user-select: text;
 }
-#menu button,
-#start form button,
-#lobby *,
-#game-menu button {
+.pill {
   padding: 6px 20px 10px;
   border: 0;
   border-radius: 99px;
   background: var(--yellow);
 }
-#menu button,
-#start form button,
-#lobby button,
-#game-menu button {
+button.pill {
   color: inherit;
   font: inherit;
   cursor: pointer;

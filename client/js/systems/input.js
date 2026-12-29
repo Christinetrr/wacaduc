@@ -12,9 +12,12 @@ export function createInput(pick) {
   let tap = null;               // where a quick click landed, until the next read
   let space = false;
 
+  // Buttons and menus shouldn't move the duck
+  const isForMenu = e => e.target.closest('button, dialog');
   const isHeld = () => performance.now() - press.time >= HOLD;
 
   addEventListener('keydown', e => {
+    if (isForMenu(e)) return;
     if (e.code === 'Space') space ||= !e.repeat;
     else if (DIRECTIONS[e.code]) keys.add(e.code);
     else return;
@@ -22,6 +25,7 @@ export function createInput(pick) {
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('pointerdown', e => {
+    if (isForMenu(e)) return;
     const spot = { x: e.clientX, y: e.clientY };
     if (!e.isPrimary) tap = spot;               // a second finger swings while the first one walks
     else if (e.button === 0) press = { ...spot, time: performance.now() };

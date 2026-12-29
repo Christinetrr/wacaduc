@@ -10,7 +10,6 @@ export function lobbyScene(world, player, send) {
   player.restart();
   lobby.hidden = false;
   startGame.onclick = () => send({ start: true });
-  startGame.onpointerdown = (event) => event.stopPropagation();
   return {
     showRoom(room) {
       code.textContent = `game code: ${room.code}`;
